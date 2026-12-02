@@ -29,6 +29,13 @@ export function isDueToday(dueAt: string, now: Date = new Date()): boolean {
   );
 }
 
+export function isDueThisWeek(dueAt: string, now: Date = new Date()): boolean {
+  const due = new Date(dueAt).getTime();
+  const start = now.getTime();
+  const end = start + 7 * 24 * 60 * 60 * 1000;
+  return due >= start && due <= end;
+}
+
 export function formatDeadline(dueAt: string): string {
   const date = new Date(dueAt);
   return date.toLocaleString('en-US', {
@@ -67,12 +74,16 @@ export function formatRelativeDeadline(dueAt: string, now: Date = new Date()): s
   return `Due in ${absDays} days`;
 }
 
-export function toLocalDateTimeInputValue(iso: string): string {
+export function toLocalDateInputValue(iso: string): string {
   const date = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
-    date.getHours()
-  )}:${pad(date.getMinutes())}`;
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+export function toLocalTimeInputValue(iso: string): string {
+  const date = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 export interface StudentAssignmentRecord {
@@ -101,7 +112,9 @@ export function getStudentAssignments(
   const records: StudentAssignmentRecord[] = [];
 
   for (const target of targetRows) {
-    const assignment = store.assignments.find((a) => a.id === target.assignmentId);
+    const assignment = store.assignments.find(
+      (a) => a.id === target.assignmentId && a.publishState === 'published'
+    );
     if (!assignment) continue;
 
     const subject = store.subjects.find((s) => s.id === assignment.subjectId);
@@ -142,6 +155,7 @@ export interface AssignmentCompletionStats {
   subjectCode: string;
   classId: string;
   className: string;
+  staffName: string;
   totalStudents: number;
   completedCount: number;
   pendingCount: number;
@@ -165,6 +179,7 @@ export function getAssignmentStatsForStaff(
       const classId = target?.classId ?? '';
       const classGroup = store.classes.find((c) => c.id === classId);
       const subject = store.subjects.find((s) => s.id === assignment.subjectId);
+      const staff = store.users.find((u) => u.id === assignment.staffId);
 
       const enrolledStudentIds = store.enrollments
         .filter((e) => e.classId === classId)
@@ -196,6 +211,7 @@ export function getAssignmentStatsForStaff(
         subjectCode: subject?.subjectCode ?? 'SUB',
         classId,
         className: classGroup?.className ?? 'Class',
+        staffName: staff?.name ?? 'Faculty',
         totalStudents,
         completedCount,
         pendingCount,

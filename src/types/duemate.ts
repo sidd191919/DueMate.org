@@ -35,15 +35,19 @@ export interface Enrollment {
   classId: string;
 }
 
+export type AssignmentPublishState = 'published' | 'draft';
+
 export interface Assignment {
   id: string;
   title: string;
   description: string;
+  additionalInstructions?: string;
   subjectId: string;
   staffId: string;
   dueAt: string;
   createdAt: string;
   attachmentName?: string;
+  publishState: AssignmentPublishState;
 }
 
 export interface AssignmentTarget {
@@ -61,13 +65,15 @@ export interface AssignmentProgress {
   completedAt: string | null;
 }
 
+export type NotificationType = 'published' | 'approaching' | 'passed' | 'updated';
+
 export interface NotificationItem {
   id: string;
   userId: string;
   assignmentId: string;
   title: string;
   message: string;
-  type: 'announcement' | 'reminder' | 'update';
+  type: NotificationType;
   createdAt: string;
   readAt: string | null;
 }
